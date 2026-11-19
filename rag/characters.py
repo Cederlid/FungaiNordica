@@ -74,6 +74,12 @@ _SUBSTRATES = {"wood": "wood", "lignicolous": "wood", "stump": "wood", "stumps":
                "grassy": "grass", "burnt": "burnt", "burned": "burnt", "charred": "burnt",
                "sand": "sand", "sandy": "sand", "dunes": "sand", "ground": "ground", "soil": "ground",
                "terrestrial": "ground", "terricolous": "ground"}
+# the kind of place: a species of Sphagnum bogs is not found "among deciduous trees"
+_PLACES = {"forest": "forest", "forests": "forest", "woods": "forest", "woodland": "forest",
+           "woodlands": "forest", "plantations": "forest", "plantation": "forest",
+           "bog": "bog", "bogs": "bog", "fen": "bog", "fens": "bog", "mire": "bog", "mires": "bog",
+           "marsh": "bog", "marshes": "bog", "swamp": "bog", "swamps": "bog", "peat": "bog",
+           "peatland": "bog", "peatlands": "bog"}
 _CONIFERS = {"pinus", "picea", "larix", "abies", "juniperus", "pseudotsuga"}
 _DECIDUOUS = {"betula", "fagus", "quercus", "populus", "salix", "alnus", "corylus", "tilia", "carpinus",
               "fraxinus", "sorbus", "ulmus", "acer", "dryas", "helianthemum"}
@@ -104,7 +110,8 @@ _WEIGHTS = {("cap", "colour"): 3.0, ("gills", "colour"): 2.0, ("stem", "colour")
             ("flesh", "colour"): 1.0, ("milk", "colour"): 2.5, ("gills", "attach"): 1.5,
             ("gills", "spacing"): 1.0, ("cap", "surface"): 1.0, ("cap", "shape"): 1.0,
             ("smell", "smell"): 1.5, ("stem", "ring"): 2.0, ("stem", "volva"): 2.0,
-            ("habitat", "substrate"): 2.0, ("habitat", "host"): 1.5, ("cap", "margin"): 1.5,
+            ("habitat", "substrate"): 2.0, ("habitat", "host"): 1.5, ("habitat", "place"): 1.5,
+            ("cap", "margin"): 1.5,
             ("cap", "hygro"): 1.0, ("cap", "scales"): 1.5, ("stem", "scales"): 1.5,
             ("cap", "size"): 1.0, ("stem", "size"): 0.5,
             ("cap", "scale colour"): 1.5, ("stem", "scale colour"): 1.5}
@@ -187,6 +194,8 @@ def _habitat(words: list[str]) -> dict:
             continue  # "fibrils on a pale ground": the background colour
         if w in _SUBSTRATES:
             found.setdefault(("habitat", "substrate"), set()).add(_SUBSTRATES[w])
+        if w in _PLACES:
+            found.setdefault(("habitat", "place"), set()).add(_PLACES[w])
         if w in _HOSTS:
             host = found.setdefault(("habitat", "host"), set())
             host.add(_HOSTS[w])
@@ -268,6 +277,8 @@ def description_characters(text: str) -> dict:
                     found.setdefault((p, kind), set()).add(value)
             if part in ("cap", "stem") and _before_scales(words, i):
                 found.setdefault((part, "scale colour"), set()).update(_COLOUR_WORDS[w].split())
+    if ("habitat", "place") in found and ("habitat", "host") in found:
+        found[("habitat", "place")].add("forest")  # "in Sphagnum bogs with Betula": among trees
     return found
 
 
@@ -345,6 +356,15 @@ def user_characters(query: str) -> tuple[dict, dict]:
     words = [w for t in tokens for w in t]
     for key, values in {**_habitat(words), **_veil([t[-1] for t in tokens]), **_sizes(lower)}.items():
         found.setdefault(key, set()).update(values)
+    place = found.get(("habitat", "place"), set())
+    if ("habitat", "host") in found:
+        place.add("forest")  # "bland lövträd", "under spruce"
+    # "i mossen" is often the moss, not a bog ("mosse"): a bog only where no trees are named
+    bog_words = {t[0] for t in tokens if t[0].isalpha() and _PLACES.get(next((w for w in t if w in _PLACES), "")) == "bog"}
+    if "forest" in place and bog_words and bog_words <= {"mosse", "mossen", "mossar", "mossarna"}:
+        place.discard("bog")
+    if place:
+        found[("habitat", "place")] = place
     # "luktar inget speciellt", "no smell": a negated smell word without a smell value
     for i, tok in enumerate(tokens):
         if "smell" in tok and _NOT & {w for t in tokens[i + 1:i + 3] + tokens[max(0, i - 2):i] for w in t}:
