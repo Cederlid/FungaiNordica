@@ -98,6 +98,31 @@ _POISON = re.compile(r"poison|toxic|deadly|lethal|amanitin|orellanin|giftig|död
 # "widely considered edible", "In general mycology, it is considered poisonous"
 _HEARSAY = re.compile(r"general (?:knowledge|mycology)|widely (?:known|considered)|often considered|"
                       r"commonly (?:known|considered|regarded)|allmänt (?:känd|ansedd)", re.I)
+# "vissa liknande arter kan vara giftiga", "other members of the genus may be toxic": a warning about
+# unnamed species, kept only when the sentence gives it as the book's ("The book states: 'Several species
+# are slightly poisonous'") or the book's introduction to a genus it names warns of poison
+_VAGUE = re.compile(r"\b(?:andra|vissa|flera|många|en del|några|other|some|certain|several|many)\s+(?:[\w-]+\s+){0,3}?"
+                    r"(?:arter|släktingar|släktmedlemmar|medlemmar|svampar|förväxlingsarter|species|members|relatives|"
+                    r"look-?alikes|mushrooms|fungi)\b", re.I)
+# "B. pinophilus är inte giftig": the book never calls a species harmless. "Inte listad som giftig" says
+# what the book leaves out and stays, but is no warning
+_SAFE = re.compile(r"(?<![a-zåäö])(?:ogiftig\w*|non-?(?:toxic|poisonous)|harmless|ofarlig\w*)|"
+                   r"\b(?:inte|ej|not|never|aldrig)\s+(?:[\w-]+\s+){0,2}?(?:giftig\w*|poisonous|toxic|dödlig\w*|deadly)", re.I)
+_BOOK_SILENT = re.compile(r"\b(?:listad|listed|beskriven|described|angiven|nämnd|mentioned|noted|stated|anger|nämner|"
+                          r"beskriver|says|states|mentions|describes)\b", re.I)
+_poison_genera = None
+
+
+def _genera_with_poison() -> set:
+    """Genera whose introduction in the book warns of poisonous species (Amanita, Cortinarius...)."""
+    global _poison_genera
+    if _poison_genera is None:
+        got = get_collection().get(where={"kind": "intro"}, include=["documents", "metadatas"])
+        _poison_genera = {m.get("genus") for d, m in zip(got["documents"], got["metadatas"])
+                          if re.search(r"poison|toxic|deadly|lethal|amanitin|orellanin", d, re.I)}
+    return _poison_genera
+
+
 _SENTENCE_END = re.compile(r"(?<=[.!?])[ \t]+(?=[*_(\[]*[A-ZÅÄÖ])|\n")
 
 
@@ -107,6 +132,11 @@ def _keeps(sentence: str, asked: bool) -> bool:
         return True
     if _HEARSAY.search(s):
         return False
+    safe = _SAFE.search(s)
+    if safe and not _BOOK_SILENT.search(s):
+        return False
+    if _POISON.search(s) and _VAGUE.search(s) and not _BOOK_SILENT.search(s) and not set(re.findall(r"\b[A-Z][a-z]+\b", s)) & _genera_with_poison():
+        return False
     decline = _DECLINE.search(s)
     claim = s[:decline.start()] if decline else s  # "does not answer whether it is edible"
     if any(not _NEGATED.search(claim[:m.start()]) for m in _EDIBLE.finditer(claim)):
@@ -114,7 +144,7 @@ def _keeps(sentence: str, asked: bool) -> bool:
     # unasked, eating is mentioned only to warn ("do not eat it", "it is poisonous"), but not
     # "do not eat it unless you are certain"
     warning = _WARNING.search(s) and not re.search(r"unless|except|om du inte|förrän|utom", s, re.I)
-    return asked or not _EATING.search(s) or bool(_POISON.search(s) or warning)
+    return asked or not _EATING.search(s) or bool((_POISON.search(s) and not safe) or warning)
 
 
 _WARNING = re.compile(r"\b(?:do not|don't|never|ät inte|ät aldrig|inte äta|aldrig äta)\b", re.I)
