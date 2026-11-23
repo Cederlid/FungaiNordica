@@ -169,6 +169,25 @@ def _without_edibility(text: str, asked: bool, line_start: bool) -> tuple[str, b
     return "".join(out), line_start
 
 
+# a bold label line ("**Varning:**"): held back until text follows it, so a heading whose
+# sentences were all left out is left out too
+_LABEL = r"[ \t]*(?:\*\*[^*\n]+:\*\*|\*\*[^*\n]+\*\*:)[ \t]*"
+_EMPTY_LABEL = re.compile(rf"(?m)^{_LABEL}\n+(?=(?:{_LABEL}|[ \t]*#{{1,6}}[ \t][^\n]*)(?:\n|\Z))")
+_LAST_LABEL = re.compile(rf"(?:^|(?<=\n))({_LABEL}\n*)\Z")
+
+
+def _release(held: str, done: str) -> tuple[str, str]:
+    """(text to pass on, label line to hold back) for the next piece of checked text."""
+    text = held + done
+    if held and not done.strip():
+        return "", text
+    text = _EMPTY_LABEL.sub("", text)
+    m = _LAST_LABEL.search(text)
+    if m:
+        return text[:m.start(1)], m.group(1)
+    return text, ""
+
+
 def checked(pieces, docs: list[str], question: str):
     """Pass a streamed answer through with misspelt words corrected and sentences on edibility
     left out, then add the note.
@@ -178,7 +197,7 @@ def checked(pieces, docs: list[str], question: str):
     """
     from rag.llm import _EATING as asks_eating  # the same test that gives the model the eating rule
     asked = bool(asks_eating.search(question))
-    answer, pending, line_start = [], "", True
+    answer, pending, line_start, held = [], "", True, ""
     for piece in pieces:
         pending += piece
         ends = list(_SENTENCE_END.finditer(pending))
@@ -187,11 +206,13 @@ def checked(pieces, docs: list[str], question: str):
         cut = ends[-1].end()
         done, line_start = _without_edibility(fix_words(pending[:cut]), asked, line_start)
         pending = pending[cut:]
+        done, held = _release(held, done)
         if done:
             answer.append(done)
             yield done
     if pending:
         done, _ = _without_edibility(fix_words(pending), asked, line_start)
+        done, held = _release(held, done)
         if done:
             answer.append(done)
             yield done
