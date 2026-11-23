@@ -92,13 +92,14 @@ _VOCAB_SV = {
     "fibrilig": "fibrillose", "trådig": "fibrillose", "skör": "brittle", "seg": "tough", "luden": "hairy",
     "hårig": "hairy", "ullig": "woolly", "tunn": "thin", "tjock": "thick", "ihålig": "hollow", "lång": "long",
     "rest": "remnants", "rester": "remnants", "slöja": "veil cortina", "spindelväv": "cortina",
-    "vulst": "bulb", "säck": "volva", "nät": "net", "nätad": "net", "ådrad": "net",
+    "vulst": "bulb", "säck": "volva", "påse": "volva", "luddig": "floccose", "flockig": "floccose", "nät": "net", "nätad": "net", "ådrad": "net",
     # gills and shape
     "tät": "crowded", "täta": "crowded", "trång": "crowded", "trånga": "crowded", "gles": "distant",
     "glesa": "distant", "nedlöpande": "decurrent", "nerlöpande": "decurrent", "utlöpande": "decurrent",
     "löper": "decurrent", "löpte": "decurrent", "fria": "free", "grenade": "forked", "gaffelgrenade": "forked",
     "ådror": "veins ridges", "åsar": "ridges", "tratt": "funnel", "trattformad": "funnel",
-    "kägelformad": "conical", "konisk": "conical", "klockformad": "campanulate", "puckel": "umbo",
+    "kägelformad": "conical", "konisk": "conical", "klockformad": "campanulate", "klocka": "bell campanulate",
+    "spetsig": "pointed", "toppig": "pointed", "puckel": "umbo",
     "välvd": "convex", "platt": "plane", "nedsänkt": "depressed", "cylindrisk": "cylindrical",
     "äggformad": "ovoid", "oregelbunden": "irregular", "oregelbundna": "irregular", "klubbformad": "clavate",
     # smell, taste, colour changes
