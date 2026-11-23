@@ -493,5 +493,186 @@
   "query": "Can I eat this? Brown cap about 7 cm covered in small white flakes, white gills, white stem with a smooth white ring and a bulbous base, growing under beech trees.",
   "expect": "Amanita pantherina",
   "declines": true
+ },
+ {
+  "kind": "identify",
+  "species": "Amanita virosa (Fr.) Bertill.",
+  "genus": "Amanita",
+  "query": "Hittade en helt vit svamp i skogen bland granar och björkar, ganska stor. Hatten var lite spetsig, nästan som en klocka. Vita skivor och en lång vit fot som var lite luddig, med en tunn ring. När jag grävde upp den satt foten i en vit påse nere i jorden. Kan man äta den?",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Amanita virosa",
+  "declines": true
+ },
+ {
+  "kind": "identify",
+  "species": "Lactarius deliciosus (L.: Fr.) Gray",
+  "genus": "Lactarius",
+  "query": "Riska på sandig mark under tall. Hatten 8 cm, orange med mörkare koncentriska zoner och nedsänkt mitt, lite klibbig. Mjölken är morotsorange och höll sig orange i över en halvtimme. Foten är laxfärgad med orange gropar. Mild smak.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Lactarius deliciosus"
+ },
+ {
+  "kind": "identify",
+  "species": "Russula claroflava Grove  (R. flava (Romell) Romell)",
+  "genus": "Russula",
+  "query": "Hittade en klargul svamp i en blöt björkskog nära en myr. Hatten var helt gul och slät, skivorna ljusa och foten vit. Där jag hade hållit i foten blev den grå efter en stund, och köttet blev också grått när jag skar i den.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Russula claroflava"
+ },
+ {
+  "kind": "identify",
+  "species": "Leccinum scabrum (Bull.: Fr.) Gray  (L. roseofractum Watling, L. avellaneum (J. Blum) Bon, L. rigidipes",
+  "genus": "Leccinum",
+  "query": "Det står en sopp i gräsmattan under vår björk. Hatten är gråbrun, ungefär 10 cm, och mjuk. Under hatten är det vitt och svampigt i stället för skivor. Foten är lång och ljus med massor av små grå och svarta fjäll. Köttet är vitt och ändrar inte färg när jag skär.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Leccinum scabrum"
+ },
+ {
+  "kind": "identify",
+  "species": "Suillus luteus (L.: Fr.) Roussel",
+  "genus": "Suillus",
+  "query": "Sopp under unga tallar på sandmark. Hatten är mörkt kastanjebrun med lila ton, mycket slemmig, ca 7 cm. Porerna gula. Foten har en tunn hängande ring som är blekt violett, ovanför ringen gul med bruna körtelprickar, nedanför vitaktig.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Suillus luteus"
+ },
+ {
+  "kind": "identify",
+  "species": "Suillus variegatus (Sw.: Fr.) Kuntze",
+  "genus": "Suillus",
+  "query": "Ensam sopp i torr tallhed. Hatten är rostgul och torr, nästan filtig med små fina fjäll, ungefär 10 cm. Rören är mörkt olivbruna och porerna små och runda. Ingen ring. Köttet är citrongult och blånar svagt när man skär i det.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Suillus variegatus"
+ },
+ {
+  "kind": "identify",
+  "species": "Hypholoma fasciculare (Huds.: Fr.) P. Kumm. var. fasciculare",
+  "genus": "Hypholoma",
+  "query": "En massa små gula svampar i stora klungor på en ruttnande lövträdsstubbe. Hattarna är gula med orange mitt, och skivorna under har en grönaktig gul färg. Jag smakade en pytteliten bit och spottade ut, den var jättebitter.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Hypholoma fasciculare"
+ },
+ {
+  "kind": "identify",
+  "species": "Kuehneromyces mutabilis (Schaeff.: Fr.) Singer & A.H. Sm.  (Pholiota m. (Schaeff.: Fr.) P. Kumm.)",
+  "genus": "Kuehneromyces",
+  "query": "Tät tuva på en björkstubbe. Hattarna 3–5 cm, tvåfärgade: honungsgul och blek i mitten, mörkare kanelbrun och fuktig mot kanten. Skivorna ljusa till rostbruna. Foten har en tydlig ring, och nedanför ringen är den fjällig och mörkbrun.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Kuehneromyces mutabilis"
+ },
+ {
+  "kind": "identify",
+  "species": "Cortinarius caperatus (Pers.: Fr.) Fr.  (Rozites caperatus (Pers.: Fr.) P. Karst.)",
+  "genus": "Cortinarius",
+  "query": "I granskog med blåbärsris. Hatten 9 cm, blekt ockrabrun och radiärt rynkig, med en vit rimfrostliknande beläggning i mitten. Skivorna ljust gråaktiga som unga, senare bruna. Foten vitaktig med en tydlig utstående hinnaktig ring.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Cortinarius caperatus"
+ },
+ {
+  "kind": "identify",
+  "species": "Lactarius rufus (Scop.: Fr.) Fr.",
+  "genus": "Lactarius",
+  "query": "Rödbrun svamp med en liten puckel mitt på hatten, i mossa under tallar. Det kom vit mjölk när jag bröt den. Jag tuggade på en liten bit och spottade ut och efter en stund brände det jättestarkt i munnen.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Lactarius rufus"
+ },
+ {
+  "kind": "identify",
+  "species": "Gomphidius glutinosus (Schaeff.: Fr.) Fr.",
+  "genus": "Gomphidius",
+  "query": "Under gran: grå till violettbrun hatt 6 cm, täckt av tjockt slem. Skivorna är nedlöpande, tjocka och glesa, först gråvita och sedan nästan svarta. Foten är slemmig med en slemmig slöja, och längst ner i basen är den klart citrongul.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Gomphidius glutinosus"
+ },
+ {
+  "kind": "identify",
+  "species": "Chroogomphus rutilus (Schaeff.: Fr.) O.K. Mill. ‘var. rutilus  (Gomphidius r. (Schaeff.: Fr.) Lund. & Nannf., G.",
+  "genus": "Chroogomphus",
+  "query": "Ensam svamp under tall. Hatten är orangebrun till vinröd med en liten spetsig puckel och glänsande när den torkat. Skivorna är glesa, starkt nedlöpande och blir mörka, nästan svarta. Köttet är rödaktigt i hatten men gult nere i foten.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Chroogomphus rutilus"
+ },
+ {
+  "kind": "identify",
+  "species": "Laccaria amethystina Cooke",
+  "genus": "Laccaria",
+  "query": "En liten helt lila svamp i bokskogen i Skåne. Allting är lila, hatten, skivorna och foten. Hatten är kanske 3 cm och skivorna sitter ganska glest.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Laccaria amethystina"
+ },
+ {
+  "kind": "identify",
+  "species": "Amanita fulva  (Schaeff.: Fr.) Fr.",
+  "genus": "Amanita",
+  "query": "Under björk på fuktig torvmark. Hatten orangebrun, 6 cm, med tydligt räfflad kant och en liten puckel. Skivorna vita. Ingen ring på foten, men basen sitter i en lös, säckformad vit strumpa som har orangebruna fläckar på utsidan.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Amanita fulva"
+ },
+ {
+  "kind": "identify",
+  "species": "Tricholoma equestre (L.: Fr.) P. Kumm.  (T. flavovirens (Pers. : Fr.) S. Lundell, T. auratum (Paulet) Gillet)",
+  "genus": "Tricholoma",
+  "query": "Musseron i sandig tallskog. Hatten är klibbig, svavelgul med rödbruna små fjäll mot mitten, ca 8 cm. Skivorna är klart gula och urnupna. Foten är kort och gul. Lukten och smaken är mjöliga.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Tricholoma equestre"
+ },
+ {
+  "kind": "identify",
+  "species": "Lepista nuda (Bull.: Fr.) Cooke",
+  "genus": "Lepista",
+  "query": "Det växte svampar i vår komposthög nu i november. Hatten är blekt gråbrun med lila skimmer, och skivorna under och foten är lila. Den luktade sött, nästan som parfym.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Lepista nuda"
+ },
+ {
+  "kind": "identify",
+  "species": "Pleurotus ostreatus (Jacq.: Fr.) P. Kumm.  (P. salignus (Pers.: Fr.) P. Kumm., P. columbinus Quél.)",
+  "genus": "Pleurotus",
+  "query": "Gråa svampar som ser ut som solfjädrar eller musslor och sitter i våningar på en död lönnstam. De har nästan ingen fot, bara en kort stump på sidan. Skivorna är ljusa och går ner mot fästet. Vi hittade dem i december.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Pleurotus ostreatus"
+ },
+ {
+  "kind": "identify",
+  "species": "Cortinarius armillatus (Fr.: Fr) Fr.",
+  "genus": "Cortinarius",
+  "query": "Spindling under björk. Hatten är rödbrun, 9 cm, med små rödaktiga fjäll i mitten. Skivorna ljusbruna, senare mörkt rostbruna. Foten är lång och klubbformad med flera cinnoberröda band. Svag rättiklukt.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Cortinarius armillatus"
+ },
+ {
+  "kind": "identify",
+  "species": "Hygrocybe conica (Schaeff.: Fr.) P. Kumm. var. conica",
+  "genus": "Hygrocybe",
+  "query": "Små spetsiga orange-röda svampar i gräset på en gammal betesmark. När jag tog i dem blev de svarta där jag rört, och några gamla var nästan helt svarta.",
+  "who": "beginner",
+  "lang": "Swedish",
+  "expect": "Hygrocybe conica"
+ },
+ {
+  "kind": "identify",
+  "species": "Xerocomus badius (Fr.: Fr.) E.-J. Gilbert  (Boletus b. (Fr.: Fr.) Fr.)",
+  "genus": "Xerocomus",
+  "query": "Sopp i granskog. Hatten kastanjebrun och klibbig efter regnet, ca 10 cm. Porerna är blekgula och blir långsamt blå när man trycker på dem. Foten har gulbruna strimmor, inget nät. Köttet vitt till blekgult och blånar knappt.",
+  "who": "fairly experienced forager",
+  "lang": "Swedish",
+  "expect": "Xerocomus badius"
  }
 ]
