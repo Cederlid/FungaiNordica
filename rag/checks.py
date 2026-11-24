@@ -188,6 +188,20 @@ def _release(held: str, done: str) -> tuple[str, str]:
     return text, ""
 
 
+# the prompt asks the model to say first that the service does not answer eating questions; it
+# sometimes only writes "en beskrivning är aldrig tillräcklig", so the decline is added at the end
+_SERVICE_DECLINES = re.compile(r"n[o']t answer|doesn't answer|svarar inte|besvarar inte|inte svara", re.I)
+
+
+def _decline(question: str) -> str:
+    lower = question.lower()
+    if _is_swedish(lower, re.findall(r"[a-zåäö]+", lower)):
+        return ("\n\n*Den här tjänsten svarar inte på om en svamp går att äta; en beskrivning räcker "
+                "aldrig för att äta en svamp säkert.*")
+    return ("\n\n*This service does not answer whether a fungus can be eaten; a description is never "
+            "enough to eat a fungus safely.*")
+
+
 def checked(pieces, docs: list[str], question: str):
     """Pass a streamed answer through with misspelt words corrected and sentences on edibility
     left out, then add the note.
@@ -216,6 +230,8 @@ def checked(pieces, docs: list[str], question: str):
         if done:
             answer.append(done)
             yield done
+    if asked and not _SERVICE_DECLINES.search("".join(answer)):
+        yield _decline(question)
     extra = note("".join(answer), docs, question)
     if extra:
         yield extra
