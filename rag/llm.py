@@ -27,7 +27,7 @@ TEMPERATURE = float(os.environ.get("LLM_TEMPERATURE", "0"))
 ANSWER_DEADLINE = 300  # seconds
 
 
-def _chat(messages: list[dict], stream: bool = False, model: str = ""):
+def _chat(messages: list[dict], stream: bool = False, model: str = "", extra: dict | None = None):
     if not REMOTE_API_KEY:
         raise RuntimeError("REMOTE_API_KEY is not set. Add it to .env or the environment.")
     headers = {
@@ -39,6 +39,7 @@ def _chat(messages: list[dict], stream: bool = False, model: str = ""):
         body["chat_template_kwargs"] = {"enable_thinking": False}
     if model:
         body["model"] = model
+    body.update(extra or {})
     if stream:
         return httpx.stream("POST", REMOTE_API_URL, json=body, headers=headers, timeout=300.0)
     return httpx.post(REMOTE_API_URL, json=body, headers=headers, timeout=300.0)
@@ -143,11 +144,42 @@ def _complete(messages: list[dict], model: str = "") -> str:
     return "".join(_stream(messages, model=model))
 
 
-def _stream(messages: list[dict], model: str = ""):
-    # a loaded API keeps the line open with keep-alives and can take 15+ minutes;
-    # give up and tell the user instead of letting the chat hang
-    deadline = time.monotonic() + ANSWER_DEADLINE
-    with _chat(messages, stream=True, model=model) as resp:
+# Greedy decoding on the quantised model can get stuck repeating a few words ("utskurna,
+# utskurna, ...") until the API's token limit. The last _HOLD_BACK characters are held back
+# so that a loop is caught before the user sees it; the answer is then cut after the first
+# instance and the model continues from there with llama.cpp's DRY sampler, which penalises
+# extending a repeated sequence. DRY stays off otherwise: it would also penalise the species
+# names and spore measurements an answer rightly repeats.
+_LOOP_UNIT_MAX = 80
+_LOOP_MIN_REPEATS = 4
+_LOOP_MIN_SPAN = 60
+_HOLD_BACK = _LOOP_UNIT_MAX * _LOOP_MIN_REPEATS
+_LOOP_RETRY = {"dry_multiplier": 0.8}
+
+
+def _loop_cut(text: str) -> int | None:
+    """Where to cut text that ends in a loop (just after the first instance of the
+    repeated unit, at a word end), or None when it does not end in one."""
+    for unit in range(3, _LOOP_UNIT_MAX + 1):
+        span = max(_LOOP_MIN_REPEATS * unit, _LOOP_MIN_SPAN)
+        if len(text) < span:
+            break
+        tail = text[-span:]
+        # a unit without letters is a table rule or a run of spaces, not a loop
+        if tail[:-unit] != tail[unit:] or not any(c.isalpha() for c in tail[:unit]):
+            continue
+        start = len(text) - span
+        while start > 0 and text[start - 1] == text[start - 1 + unit]:
+            start -= 1
+        cut = start + unit
+        while cut < len(text) and not text[cut].isspace():
+            cut += 1
+        return cut
+    return None
+
+
+def _raw_stream(messages: list[dict], model: str, extra: dict | None, deadline: float):
+    with _chat(messages, stream=True, model=model, extra=extra) as resp:
         resp.raise_for_status()
         for line in resp.iter_lines():
             if time.monotonic() > deadline:
@@ -165,6 +197,49 @@ def _stream(messages: list[dict], model: str = ""):
                     yield content
             except (json.JSONDecodeError, KeyError, IndexError):
                 continue
+
+
+def _without_echo(pieces, prefix: str):
+    """The continuation of a partial assistant answer: the API may send the partial
+    answer itself first."""
+    buf = ""
+    for piece in pieces:
+        if buf is None:
+            yield piece
+            continue
+        buf += piece
+        if len(buf) < len(prefix) and prefix.startswith(buf):
+            continue
+        yield buf[len(prefix):] if buf.startswith(prefix) else buf
+        buf = None
+
+
+def _stream(messages: list[dict], model: str = ""):
+    # a loaded API keeps the line open with keep-alives and can take 15+ minutes;
+    # give up and tell the user instead of letting the chat hang
+    deadline = time.monotonic() + ANSWER_DEADLINE
+    text, sent = "", 0
+    for attempt in range(2):
+        if attempt == 0:
+            pieces = _raw_stream(messages, model, None, deadline)
+        else:
+            partial = messages + [{"role": "assistant", "content": text}]
+            pieces = _without_echo(_raw_stream(partial, model, _LOOP_RETRY, deadline), text)
+        cut = None
+        for piece in pieces:
+            text += piece
+            cut = _loop_cut(text)
+            if cut is not None:
+                break
+            if len(text) - sent > _HOLD_BACK:
+                yield text[sent:len(text) - _HOLD_BACK]
+                sent = len(text) - _HOLD_BACK
+        if cut is None:
+            break
+        pieces.close()
+        # never take back what the user has already seen
+        text = text[:max(cut, sent)]
+    yield text[sent:]
 
 
 def generate(prompt: str, model: str = "") -> str:
