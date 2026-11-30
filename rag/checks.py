@@ -74,6 +74,7 @@ _MISSPELT = [(re.compile(r"\b([Ss])poree?(?:rna|na)\b"), r"\1porerna"),
              # the prompt asks for "sporavtrycket"; "spormassan" is the model's own wording
              (re.compile(r"\b([Ss])pormassan\b"), r"\1poravtrycket"),
              (re.compile(r"\b([Ss])pormassa\b"), r"\1poravtryck"),
+             (re.compile(r"\b([Ss])pormasseavtryck"), r"\1poravtryck"),
              # last: the model writes "Spormassan (sporeavtrycket)", corrected above to a repeated word
              (re.compile(r"\b([Ss])por(?:massan|avtryck(?:et)?)\s*\((?:sporavtryck(?:et)?|spormassan|spore print|spore deposit)\)"),
              r"\1poravtrycket")]  # "Sporavtrycket (sporavtrycket)": the explanation is the word itself
