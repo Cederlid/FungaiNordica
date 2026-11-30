@@ -153,9 +153,22 @@ def is_new_question(message: str) -> bool:
     Retrieving it together with earlier messages lets an unrelated earlier question
     (e.g. about Amanita muscaria) take over the search. Short questions ("which
     species?") and statements answering the assistant ("the gills bruise brown")
-    are follow-ups and keep the earlier description.
+    are follow-ups and keep the earlier description, as are questions that point back to it
+    ("how do I tell it apart from one with purple only on the stem?").
     """
-    return "?" in message and len(tokenize(message)) >= _NEW_QUESTION_TOKENS
+    if "?" not in message or len(tokenize(message)) < _NEW_QUESTION_TOKENS:
+        return False
+    text = _ASKING_WHAT.sub(" ", message.lower())
+    words = set(re.findall(r"[a-zåäö]+", text))
+    return bool(words & _NEW_FIND) or not words & _POINTS_BACK
+
+
+# "I found ...": a new find, even when the question then says "it"
+_NEW_FIND = {"hittade", "hittat", "hittar", "fann", "plockade", "found", "find", "picked"}
+_POINTS_BACK = {"den", "denna", "dessa", "dem", "dom", "it", "its", "them", "these", "those"}
+# how a description of a new find usually ends: the pronoun stands for the find itself
+_ASKING_WHAT = re.compile(r"\b(?:what|which)(?: species)? (?:could|might|can|would|is) it(?: be)?\b"
+                          r"|\b(?:vad|vilken|vilket)(?: art)? (?:kan|skulle|är) (?:den|det)(?: kunna)?(?: vara)?\b")
 
 
 def _json_response(response_text: str, req: ChatRequest):
