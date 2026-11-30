@@ -79,9 +79,22 @@ _MISSPELT = [(re.compile(r"\b([Ss])poree?(?:rna|na)\b"), r"\1porerna"),
              (re.compile(r"\b([Ll])uv(an|ans|a|as|or|orna|ornas)\b"),
               lambda m: {"L": "H", "l": "h"}[m[1]] + "att" + {"an": "en", "ans": "ens", "a": "", "as": "s",
                                                              "or": "ar", "orna": "arna", "ornas": "arnas"}[m[2]]),
-             # last: the model writes "Spormassan (sporeavtrycket)", corrected above to a repeated word
+             # the book's Swedish word is "fot": "stjälken" -> "foten", "stjälkbasen" -> "fotbasen";
+             # "stjäl" is the model's misspelling of it ("en tunnare stjäl")
+             (re.compile(r"\b([Ss])tjälk(\w*)|\b([Ss])tjäl\b"), lambda m: _fot(m[1] or m[3], m[2] or "")),
+             # the model writes "Spormassan (sporeavtrycket)", corrected above to a repeated word
              (re.compile(r"\b([Ss])por(?:massan|avtryck(?:et)?)\s*\((?:sporavtryck(?:et)?|spormassan|spore print|spore deposit)\)"),
-             r"\1poravtrycket")]  # "Sporavtrycket (sporavtrycket)": the explanation is the word itself
+             r"\1poravtrycket"),  # "Sporavtrycket (sporavtrycket)": the explanation is the word itself
+             # "stjälken (foten)", corrected above to "foten (foten)"
+             (re.compile(r"\b(\w+)\s*\(\1\)", re.IGNORECASE), r"\1"),
+             # "foten (stammen)": "stam" is left alone elsewhere, where it is a tree trunk
+             (re.compile(r"\b([Ff]ot\w*)\s*\((?:stam\w*|stem)\)"), r"\1")]
+
+
+def _fot(s: str, rest: str) -> str:
+    word = ("fött" + {"ar": "er", "arna": "erna", "arnas": "ernas"}[rest] if rest in ("ar", "arna", "arnas")
+            else "fot" + rest)
+    return word.capitalize() if s == "S" else word
 
 
 def fix_words(text: str) -> str:
