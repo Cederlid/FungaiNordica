@@ -75,6 +75,10 @@ _MISSPELT = [(re.compile(r"\b([Ss])poree?(?:rna|na)\b"), r"\1porerna"),
              (re.compile(r"\b([Ss])pormassan\b"), r"\1poravtrycket"),
              (re.compile(r"\b([Ss])pormassa\b"), r"\1poravtryck"),
              (re.compile(r"\b([Ss])pormasseavtryck"), r"\1poravtryck"),
+             # "cap" translated as a knitted cap: "Luvan är rosa"
+             (re.compile(r"\b([Ll])uv(an|ans|a|as|or|orna|ornas)\b"),
+              lambda m: {"L": "H", "l": "h"}[m[1]] + "att" + {"an": "en", "ans": "ens", "a": "", "as": "s",
+                                                             "or": "ar", "orna": "arna", "ornas": "arnas"}[m[2]]),
              # last: the model writes "Spormassan (sporeavtrycket)", corrected above to a repeated word
              (re.compile(r"\b([Ss])por(?:massan|avtryck(?:et)?)\s*\((?:sporavtryck(?:et)?|spormassan|spore print|spore deposit)\)"),
              r"\1poravtrycket")]  # "Sporavtrycket (sporavtrycket)": the explanation is the word itself
