@@ -282,11 +282,24 @@ def _deciding_steps(paths: list[tuple[str, list[str]]], rivals: int = 2) -> list
     return out
 
 
-def identification_context(features: str, n_results: int = _N_RESULTS) -> list[str]:
+def _first_species(text: str, species: dict) -> list[str]:
+    """The species an earlier answer names first ("... is Lepista nuda (Bull.: Fr.) Cooke")."""
+    found = {}
+    for name in species:
+        binomial = " ".join(name.split()[:2])
+        at = text.find(binomial)
+        if at >= 0 and " " in binomial:
+            found.setdefault(binomial, (at, name))
+    return [min(found.values())[1]] if found else []
+
+
+def identification_context(features: str, n_results: int = _N_RESULTS, earlier_answer: str = "") -> list[str]:
     """Retrieved chunks plus, for each top species candidate, its description and key path.
 
     Candidates whose key path contradicts a reported spore deposit colour are left
     out and named as ruled out, and the next candidates take their place.
+    `earlier_answer` is the answer a follow-up question asks about: the species it
+    names first stays a candidate.
     """
     ranked = query_chunks(features, n_results=max(n_results, _POOL))
     docs = [text for text, _ in ranked[:n_results]]
@@ -303,7 +316,8 @@ def identification_context(features: str, n_results: int = _N_RESULTS) -> list[s
     # a species the user names ("blodhätta") is a candidate whatever the search found
     named = [n for _, taxon in common_names(features) if " " in taxon
              for n in species if n == taxon or n.startswith(taxon + " ")]
-    names = list(dict.fromkeys(named[:1] * bool(named) + names))
+    # a follow-up ("how do I tell it apart from ...") asks about the species just proposed
+    names = list(dict.fromkeys(named[:1] + _first_species(earlier_answer, species) + names))
     for name in names:
         if kept == _MAX_CANDIDATES:
             break
@@ -349,13 +363,13 @@ def identification_context(features: str, n_results: int = _N_RESULTS) -> list[s
 
 
 def identify_mushroom(features: str, n_results: int = _N_RESULTS, model: str = "", history=(),
-                      retrieval_query: str | None = None) -> str:
+                      retrieval_query: str | None = None, earlier_answer: str = "") -> str:
     """`history` holds earlier chat turns; `retrieval_query` defaults to `features`."""
-    docs = identification_context(retrieval_query or features, n_results)
+    docs = identification_context(retrieval_query or features, n_results, earlier_answer)
     return cleaned(llm_identify(features, docs, model=model, history=history), docs, features)
 
 
 def identify_mushroom_stream(features: str, n_results: int = _N_RESULTS, model: str = "", history=(),
-                             retrieval_query: str | None = None):
-    docs = identification_context(retrieval_query or features, n_results)
+                             retrieval_query: str | None = None, earlier_answer: str = ""):
+    docs = identification_context(retrieval_query or features, n_results, earlier_answer)
     yield from checked(llm_identify_stream(features, docs, model=model, history=history), docs, features)

@@ -87,10 +87,13 @@ def chat_completions(req: ChatRequest):
     # Build a retrieval anchor from the full user conversation so follow-up
     # questions ("which species?") keep the original description in focus.
     user_msgs = [m.content for m in req.messages if m.role == "user" and m.content.strip()]
-    retrieval_query = user_message if is_new_question(user_message) else "\n".join(user_msgs[-3:]) or user_message
+    new_question = is_new_question(user_message)
+    retrieval_query = user_message if new_question else "\n".join(user_msgs[-3:]) or user_message
     # earlier turns go to the model so it remembers its own follow-up questions
     history = [{"role": m.role, "content": m.content} for m in req.messages[:-1]
                if m.role in ("user", "assistant")][-_HISTORY_TURNS:]
+    # a follow-up asks about the species the last answer proposed
+    earlier_answer = history[-1]["content"] if history and history[-1]["role"] == "assistant" and not new_question else ""
 
     if is_casual(user_message):
         greeting = (
@@ -109,14 +112,16 @@ def chat_completions(req: ChatRequest):
     elif req.model == "identify":
         if req.stream:
             return streaming_response(
-                identify_mushroom_stream(user_message, history=history, retrieval_query=retrieval_query), req.model
+                identify_mushroom_stream(user_message, history=history, retrieval_query=retrieval_query,
+                                         earlier_answer=earlier_answer), req.model
             )
-        response_text = identify_mushroom(user_message, history=history, retrieval_query=retrieval_query)
+        response_text = identify_mushroom(user_message, history=history, retrieval_query=retrieval_query,
+                                          earlier_answer=earlier_answer)
 
     else:
         # users describe finds here too, without choosing "identify": give the same
         # species descriptions, genus introductions and key paths
-        docs = identification_context(retrieval_query)
+        docs = identification_context(retrieval_query, earlier_answer=earlier_answer)
         # a system prompt set in LibreChat replaces the default one
         system = system_prompt or RAG_SYSTEM
         if req.stream:
