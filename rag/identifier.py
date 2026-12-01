@@ -129,6 +129,41 @@ def _genus_sections(collection) -> dict:
     return _sections_cache[1]
 
 
+_tube_cache = None  # (doc count, genera)
+
+
+def _tube_genera(collection) -> set:
+    """Genera the Key to genera reaches through Key B (Hymenium as tubes)."""
+    global _tube_cache
+    count = collection.count()
+    if _tube_cache is None or _tube_cache[0] != count:
+        genera = set()
+        for r in _couplets(collection):
+            if r["genus"] or not (r["key"] or "").startswith("Key B"):
+                continue
+            for _, target in r["leads"]:
+                genus = target.split(" ")[0]
+                if genus[:1].isupper() and genus != "Key":
+                    genera.add(genus)
+        _tube_cache = (count, genera)
+    return _tube_cache[1]
+
+
+_TUBES = {"rör", "rören", "porer", "porerna", "sopp", "soppen", "soppar", "tubes", "tube", "pores", "bolete"}
+_GILLS = {"skivor", "skivorna", "lameller", "lamellerna", "gills", "gill", "lamellae"}
+_NOT = {"inga", "ingen", "inte", "utan", "no", "not", "without"}
+
+
+def _hymenium(features: str) -> str:
+    """"tubes" or "gills" when the user says which the cap has underneath ("" if neither or both)."""
+    words = re.findall(r"[a-zåäö]+", features.lower())
+    said = {("tubes" if w in _TUBES else "gills") for i, w in enumerate(words)
+            if (w in _TUBES or w in _GILLS) and not set(words[max(0, i - 2):i]) & _NOT
+            # "när man rör den": the verb, not the tubes
+            and not (w == "rör" and words[i + 1:i + 2] and words[i + 1] in {"den", "vid", "inte", "dem"})}
+    return said.pop() if len(said) == 1 else ""
+
+
 def _genus_intro(collection, genus: str) -> list[str]:
     got = collection.get(where={"$and": [{"kind": "intro"}, {"genus": genus}]}, include=["documents"])
     return got["documents"][:_INTRO_CHUNKS]
@@ -313,6 +348,13 @@ def identification_context(features: str, n_results: int = _N_RESULTS, earlier_a
     # scored on the best chunks; the rest of the pool fills places the spore filter frees
     names = _candidates(ranked[:_SCORED], species, ranked) + _candidates(ranked, species)
     names = _by_characters(collection, species, list(dict.fromkeys(names)), features)
+    # tubes under the cap (Key B of the Key to genera) or gills: never propose the other kind
+    hymenium, tubes = _hymenium(features), _tube_genera(collection)
+    if hymenium:
+        keyed = _genus_sections(collection)
+        fits = [n for n in names if (species[n][1]["genus"] in tubes) == (hymenium == "tubes")
+                or (hymenium == "gills" and species[n][1]["genus"] in keyed)]
+        names = fits or names
     # a species the user names ("blodhätta") is a candidate whatever the search found
     named = [n for _, taxon in common_names(features) if " " in taxon
              for n in species if n == taxon or n.startswith(taxon + " ")]
