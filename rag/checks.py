@@ -82,6 +82,12 @@ _MISSPELT = [(re.compile(r"\b([Ss])poree?(?:rna|na)\b"), r"\1porerna"),
              # the book's Swedish word is "fot": "stjälken" -> "foten", "stjälkbasen" -> "fotbasen";
              # "stjäl" is the model's misspelling of it ("en tunnare stjäl")
              (re.compile(r"\b([Ss])tjälk(\w*)|\b([Ss])tjäl\b"), lambda m: _fot(m[1] or m[3], m[2] or "")),
+             # "stam" for the stem, in the forms a tree trunk never takes: "**Stam:**", "stamen"
+             # (misspelt "stammen"), "stambasen", "stamtoppen"; "stammen" itself is left alone
+             (re.compile(r"\b([Ss])tam(?=:)|\b([Ss])tam(en|ens|bas\w*)\b"),
+              lambda m: _fot(m[1] or m[2], m[3] or "")),
+             (re.compile(r"\b([Ss])tamtopp(?:en)?\b"), lambda m: _fot(m[1], "ens topp")),
+             (re.compile(r"\b([Ss])pormassans\b"), r"\1poravtryckets"),
              # the model writes "Spormassan (sporeavtrycket)", corrected above to a repeated word
              (re.compile(r"\b([Ss])por(?:massan|avtryck(?:et)?)\s*\((?:sporavtryck(?:et)?|spormassan|spore print|spore deposit)\)"),
              r"\1poravtrycket"),  # "Sporavtrycket (sporavtrycket)": the explanation is the word itself
