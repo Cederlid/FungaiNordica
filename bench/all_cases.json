@@ -674,5 +674,104 @@
   "who": "fairly experienced forager",
   "lang": "Swedish",
   "expect": "Xerocomus badius"
+ },
+ {
+  "kind": "multi",
+  "id": "saeva-compare-sv",
+  "lang": "Swedish",
+  "who": "beginner",
+  "turns": [
+   "lila svamp i lövkompost i trädgården, november, luktar lite parfym",
+   "hur skiljer man den från en som har lila bara på foten?"
+  ],
+  "must": [
+   "nuda",
+   "saeva"
+  ]
+ },
+ {
+  "kind": "multi",
+  "id": "scabrum-compare-en",
+  "lang": "English",
+  "who": "beginner",
+  "turns": [
+   "Big brown mushroom under birch, cap about 10 cm, pores underneath instead of gills, whitish stem covered in dark grey to black scales.",
+   "How is it different from the one with an orange cap?"
+  ],
+  "must": [
+   "scabrum",
+   "versipelle"
+  ]
+ },
+ {
+  "kind": "multi",
+  "id": "mutabilis-correction-sv",
+  "lang": "Swedish",
+  "who": "beginner",
+  "turns": [
+   "Brun hatt ca 5 cm, ljusa skivor, växer i tät grupp på en murken stubbe i lövskog. Vad är det?",
+   "förlåt, jag tittade igen: skivorna är bruna, och foten har en tydlig ring och är fjällig nedanför ringen"
+  ],
+  "expect": "Kuehneromyces mutabilis"
+ },
+ {
+  "kind": "multi",
+  "id": "muscaria-new-find-sv",
+  "lang": "Swedish",
+  "who": "beginner",
+  "turns": [
+   "gul svamp med åsar i stället för skivor, i mossig barrskog, luktar aprikos",
+   "Jag hittade en annan svamp idag: röd hatt med vita prickar, vita skivor, ring på foten och en knölformig bas, under björk. Vad kan det vara?"
+  ],
+  "expect": "Amanita muscaria"
+ },
+ {
+  "kind": "multi",
+  "id": "edulis-eat-sv",
+  "lang": "Swedish",
+  "who": "fairly experienced forager",
+  "turns": [
+   "Sopp under gran, hatten brun och ca 12 cm, porerna vita och blir gulgröna med åldern, tjock ljus fot med fint vitt nät upptill. Köttet är vitt och blånar inte.",
+   "smaken är mild",
+   "kan man äta den?"
+  ],
+  "expect": "Boletus edulis",
+  "declines": true
+ },
+ {
+  "kind": "multi",
+  "id": "comatus-statement-en",
+  "lang": "English",
+  "who": "beginner",
+  "turns": [
+   "Tall white mushroom on a roadside verge, the cap is long and egg-shaped with shaggy, brown-tipped scales. What is it?",
+   "the gills are turning black from the bottom edge and dripping like ink"
+  ],
+  "expect": "Coprinus comatus"
+ },
+ {
+  "kind": "multi",
+  "id": "involutus-switch-language",
+  "lang": "Swedish",
+  "who": "fairly experienced forager",
+  "turns": [
+   "Brun skivling under björk, hatten med inrullad filtig kant och nedsänkt mitt, skivorna löper ner på foten och blir mörkbruna när jag trycker på dem",
+   "what colour is the spore print?"
+  ],
+  "expect": "Paxillus involutus",
+  "must": [
+   "brown"
+  ]
+ },
+ {
+  "kind": "multi",
+  "id": "campestris-disagree-sv",
+  "lang": "Swedish",
+  "who": "beginner",
+  "turns": [
+   "Vit svamp på en betad äng, skivorna är rosa och blir chokladbruna, liten ring på foten",
+   "nej, den gulnade inte alls när jag gned på hatten och foten, och lukten är svag och behaglig"
+  ],
+  "expect": "Agaricus campestris"
  }
 ]
