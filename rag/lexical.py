@@ -102,6 +102,15 @@ _VOCAB_SV = {
     "spetsig": "pointed", "toppig": "pointed", "puckel": "umbo",
     "välvd": "convex", "platt": "plane", "nedsänkt": "depressed", "cylindrisk": "cylindrical",
     "äggformad": "ovoid", "oregelbunden": "irregular", "oregelbundna": "irregular", "klubbformad": "clavate",
+    # shelf fungi and rolled margins as beginners describe them: "som solfjädrar eller musslor,
+    # i våningar, foten bara en stump på sidan", "inrullad filtig kant"
+    "solfjäder": "fan flabelliform", "solfjädrar": "fan flabelliform", "solfjäderformad": "fan flabelliform",
+    "mussla": "shell conchate", "musslor": "shell conchate", "musselformad": "shell conchate",
+    "våning": "imbricate", "våningar": "imbricate", "taktegel": "imbricate",
+    "sidan": "lateral eccentric", "sidoställd": "lateral eccentric", "excentrisk": "eccentric",
+    "inrullad": "inrolled involute", "inrullat": "inrolled involute", "inböjd": "incurved",
+    "filtig": "tomentose", "filtad": "tomentose", "mössa": "cap",
+    "tryck": "bruised bruising", "trycker": "bruised bruising", "tryckte": "bruised bruising",
     # smell, taste, colour changes
     "anis": "anise", "mjöl": "mealy", "mjölig": "mealy", "rättika": "radish", "gurka": "cucumber",
     "klor": "chlorine", "fruktig": "fruity", "honung": "honey", "mandel": "almond", "obehaglig": "unpleasant",
