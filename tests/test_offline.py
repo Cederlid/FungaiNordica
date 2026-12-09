@@ -29,6 +29,7 @@ WORDS = [
     ("ta ett spormasseavtryck", "ta ett sporavtryck"),
     ("**Spormassans färg (spore deposit):** olivbrun", "**Sporavtryckets färg (spore deposit):** olivbrun"),
     ("Luvan och skivorna är beige. Luvans färg", "Hatten och skivorna är beige. Hattens färg"),
+    ("Mössan är 10–45 mm, mössans kant", "Hatten är 10–45 mm, hattens kant"),
     ("Stjälkens tjocklek: stjälken är tjock", "Fotens tjocklek: foten är tjock"),
     ("en tunnare stjäl", "en tunnare fot"),
     ("stjälkbasen, två stjälkar, stjälkarna", "fotbasen, två fötter, fötterna"),

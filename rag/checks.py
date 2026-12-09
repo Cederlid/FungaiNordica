@@ -75,9 +75,9 @@ _MISSPELT = [(re.compile(r"\b([Ss])poree?(?:rna|na)\b"), r"\1porerna"),
              (re.compile(r"\b([Ss])pormassan\b"), r"\1poravtrycket"),
              (re.compile(r"\b([Ss])pormassa\b"), r"\1poravtryck"),
              (re.compile(r"\b([Ss])pormasseavtryck"), r"\1poravtryck"),
-             # "cap" translated as a knitted cap: "Luvan är rosa"
-             (re.compile(r"\b([Ll])uv(an|ans|a|as|or|orna|ornas)\b"),
-              lambda m: {"L": "H", "l": "h"}[m[1]] + "att" + {"an": "en", "ans": "ens", "a": "", "as": "s",
+             # "cap" translated as a knitted cap: "Luvan är rosa", "Mössan är 10–45 mm"
+             (re.compile(r"\b([LlMm])(?:uv|öss)(an|ans|a|as|or|orna|ornas)\b"),
+              lambda m: ("H" if m[1].isupper() else "h") + "att" + {"an": "en", "ans": "ens", "a": "", "as": "s",
                                                              "or": "ar", "orna": "arna", "ornas": "arnas"}[m[2]]),
              # the book's Swedish word is "fot": "stjälken" -> "foten", "stjälkbasen" -> "fotbasen";
              # "stjäl" is the model's misspelling of it ("en tunnare stjäl")
