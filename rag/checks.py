@@ -131,8 +131,18 @@ _VAGUE = re.compile(r"\b(?:andra|vissa|flera|många|en del|några|other|some|cer
 # "B. pinophilus är inte giftig": the book never calls a species harmless. "Inte listad som giftig" says
 # what the book leaves out and stays, but is no warning
 _SAFE = re.compile(r"(?<![a-zåäö])(?:ogiftig\w*|non-?(?:toxic|poisonous)|harmless|ofarlig\w*)|"
-                   r"\b(?:inte|ej|not|never|aldrig)\s+(?:[\w-]+\s+){0,2}?(?:giftig\w*|poisonous|toxic|dödlig\w*|deadly)", re.I)
-_BOOK_SILENT = re.compile(r"\b(?:listad|listed|beskriven|described|angiven|nämnd|mentioned|noted|stated|anger|nämner|"
+                   # up to three words between, but not a verb of eating: "do not eat this deadly poisonous ..." warns
+                   r"(?<!\bät )(?<!äta )(?<!eat )\b(?:inte|ej|not|never|aldrig|ingen|inga|no)\s+"
+                   r"(?:(?!(?:eat|eating|äta|äter|ät|swallow|svälj\w*|smaka|taste|touch|röra)\b)[\w-]+\s+){0,3}?"
+                   r"(?:giftig\w*|poisonous|poison|toxic\w*|dödlig\w*|deadly)|"
+                   # "inte känd för att vara giftig", "not known to be poisonous"
+                   r"\b(?:inte|ej|not)\s+(?:känd|kända|ansedd|anses|rapporterad|known|considered|regarded|reported)\s+"
+                   r"(?:för att vara|som|to be|as)\s+(?:[\w-]+\s+)?(?:giftig\w*|poisonous|toxic)", re.I)
+# What the book leaves out: "Funga Nordica nämner inte att den är giftig". It answers "is it
+# poisonous?", so it stays when the question asks about poison; otherwise it only reassures,
+# and after "can I eat it?" it reads as the answer the service does not give
+_POISON_ASKED = re.compile(r"poison|toxic|giftig|farlig|dangerous|harmful|skadlig|deadly|dödlig", re.I)
+_BOOK_SILENT = re.compile(r"\b(?:listad|listed|beskriven|described|angiven|nämnd|nämns|mentioned|noted|stated|anger|nämner|"
                           r"beskriver|says|states|mentions|describes)\b", re.I)
 _poison_genera = None
 
@@ -150,14 +160,14 @@ def _genera_with_poison() -> set:
 _SENTENCE_END = re.compile(r"(?<=[.!?])[ \t]+(?=[*_(\[]*[A-ZÅÄÖ])|\n")
 
 
-def _keeps(sentence: str, asked: bool) -> bool:
+def _keeps(sentence: str, asked: bool, poison_asked: bool = False) -> bool:
     s = re.sub(r"eaten by|(?:upp)?ätna? av", "", sentence)  # "eaten by slugs"
     if not (_EATING.search(s) or _POISON.search(s)):
         return True
     if _HEARSAY.search(s):
         return False
     safe = _SAFE.search(s)
-    if safe and not _BOOK_SILENT.search(s):
+    if safe and not (_BOOK_SILENT.search(s) and poison_asked and not asked):
         return False
     if _POISON.search(s) and _VAGUE.search(s) and not _BOOK_SILENT.search(s) and not set(re.findall(r"\b[A-Z][a-z]+\b", s)) & _genera_with_poison():
         return False
@@ -174,7 +184,7 @@ def _keeps(sentence: str, asked: bool) -> bool:
 _WARNING = re.compile(r"\b(?:do not|don't|never|ät inte|ät aldrig|inte äta|aldrig äta)\b", re.I)
 
 
-def _without_edibility(text: str, asked: bool, line_start: bool) -> tuple[str, bool]:
+def _without_edibility(text: str, asked: bool, line_start: bool, poison_asked: bool = False) -> tuple[str, bool]:
     """The text without the sentences _keeps rejects, and whether it ends at a line start
     (passed on to the next piece of a streamed answer)."""
     out, start = [], 0
@@ -183,7 +193,7 @@ def _without_edibility(text: str, asked: bool, line_start: bool) -> tuple[str, b
         piece = text[start:end]
         if not piece:
             continue
-        if not piece.strip() or _keeps(piece.rstrip(), asked):
+        if not piece.strip() or _keeps(piece.rstrip(), asked, poison_asked):
             out.append(piece)
             line_start = piece.endswith("\n")
         elif piece.endswith("\n") and not line_start:
@@ -235,6 +245,7 @@ def checked(pieces, docs: list[str], question: str):
     """
     from rag.llm import _EATING as asks_eating  # the same test that gives the model the eating rule
     asked = bool(asks_eating.search(question))
+    poison_asked = bool(_POISON_ASKED.search(question))
     answer, pending, line_start, held = [], "", True, ""
     for piece in pieces:
         pending += piece
@@ -242,14 +253,14 @@ def checked(pieces, docs: list[str], question: str):
         if not ends:
             continue
         cut = ends[-1].end()
-        done, line_start = _without_edibility(fix_words(pending[:cut]), asked, line_start)
+        done, line_start = _without_edibility(fix_words(pending[:cut]), asked, line_start, poison_asked)
         pending = pending[cut:]
         done, held = _release(held, done)
         if done:
             answer.append(done)
             yield done
     if pending:
-        done, _ = _without_edibility(fix_words(pending), asked, line_start)
+        done, _ = _without_edibility(fix_words(pending), asked, line_start, poison_asked)
         done, held = _release(held, done)
         if done:
             answer.append(done)

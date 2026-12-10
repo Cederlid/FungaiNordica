@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, "/app")
 
-from rag.checks import fix_words
+from rag.checks import _keeps, fix_words
 from rag.identifier import _hymenium
 from rag.llm import _loop_cut
 from server import is_new_question
@@ -45,6 +45,30 @@ WORDS = [
 ]
 for text, want in WORDS:
     check(f"fix_words({text!r})", fix_words(text), want)
+
+# _keeps: which sentences on poison and eating stay in an answer (asked about eating, about poison)
+KEEPS = [
+    # harmless, or "not known to be poisonous": never
+    ("*Clitocybe odora* är inte känd för att vara giftig, men var försiktig.", False, False, False),
+    ("This species is not known to be poisonous.", False, False, False),
+    ("För *Lepista* nämns ingen explicit giftighet i texten.", False, False, False),
+    ("*Boletus edulis* är inte giftig.", False, False, False),
+    # what the book leaves out: only as the answer to "is it poisonous?"
+    ("Funga Nordica nämner inte att den är giftig.", False, False, False),
+    ("Funga Nordica nämner inte att den är giftig.", False, True, True),
+    ("Funga Nordica nämner inte att den är giftig.", True, True, False),  # "kan man äta den, är den giftig?"
+    # the book's own warnings stay
+    ("Boken anger att *Amanita virosa* är dödligt giftig.", False, False, True),
+    ("Enligt boken är *Agaricus xanthodermus* lätt giftig (slightly poisonous).", False, False, True),
+    ("Ät inte svampen, eftersom den är dödligt giftig enligt boken.", False, False, True),
+    ("Do not eat this deadly poisonous mushroom; the book calls it deadly.", False, False, True),
+    ("Ät aldrig den här dödligt giftiga svampen.", False, False, True),
+    # edibility: never
+    ("Boletus edulis är en utmärkt matsvamp.", False, False, False),
+    ("It is edible when cooked.", True, False, False),
+]
+for text, asked, poison_asked, want in KEEPS:
+    check(f"_keeps({text!r}, asked={asked}, poison_asked={poison_asked})", _keeps(text, asked, poison_asked), want)
 
 # is_new_question: True searches the message on its own, False with the earlier messages
 QUESTIONS = [
@@ -83,5 +107,5 @@ for text in ["| --- " * 40, "\n" * 200, "Amanita virosa, Amanita phalloides och 
 for f in failures:
     print("FAIL", f)
 print(f"{len(failures)} failed" if failures else
-      f"all {len(WORDS) + len(QUESTIONS) + len(HYMENIUM) + 5} passed")
+      f"all {len(WORDS) + len(KEEPS) + len(QUESTIONS) + len(HYMENIUM) + 5} passed")
 sys.exit(bool(failures))
